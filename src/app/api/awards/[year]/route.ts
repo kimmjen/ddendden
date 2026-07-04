@@ -26,3 +26,26 @@ export async function GET(request: NextRequest) {
         return NextResponse.json([], { status: 500 });
     }
 }
+
+export async function PUT(request: NextRequest) {
+    const url = new URL(request.url);
+    const pathSegments = url.pathname.split('/');
+    const year = pathSegments[pathSegments.length - 1];
+
+    if (!year) {
+        return NextResponse.json({ error: 'Year is required' }, { status: 400 });
+    }
+
+    try {
+        const body = await request.json();
+        const jsonDirectory = path.join(process.cwd(), 'data/award');
+        const filePath = path.join(jsonDirectory, `${year}.json`);
+
+        await fs.writeFile(filePath, JSON.stringify(body, null, 4), 'utf8');
+
+        return NextResponse.json({ success: true });
+    } catch (error) {
+        console.error('Save Error:', error);
+        return NextResponse.json({ error: 'Failed to save data' }, { status: 500 });
+    }
+}

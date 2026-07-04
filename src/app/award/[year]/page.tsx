@@ -1,12 +1,50 @@
 'use client'
 
 import { useEffect, useState } from 'react';
-import {useParams, useRouter} from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { HeroBanner } from '@/components/award/HeroBanner';
 import { AwardCard } from '@/components/award/AwardCard';
-import {Loader2} from "lucide-react";
+import { Loader2, MessageCircle } from "lucide-react";
+// 재사용 가능한 라이브 컴포넌트 import
+import {
+    LiveBadge,
+    LiveViewerCount,
+    YouTubeLiveEmbed,
+    YouTubeLiveChat,
+    LiveBanner
+} from '@/components/live';
+
 
 const videoData = [
+    {
+        "video_id": "mWibz_ZFo3E",
+        "title": "[LIVE] 제3회 핑계고 시상식 ㅣ EP.95",
+        "description": "제3회 핑계고 시상식에 오신 것을 환영합니다!",
+        "published_at": "2025-12-21T09:00:00Z",
+        "duration": "PT0H0M0S",
+        "duration_seconds": 0,
+        "thumbnail_urls": {
+            "default": "https://i.ytimg.com/vi/mWibz_ZFo3E/default.jpg",
+            "medium": "https://i.ytimg.com/vi/mWibz_ZFo3E/mqdefault.jpg",
+            "high": "https://i.ytimg.com/vi/mWibz_ZFo3E/hqdefault.jpg",
+            "standard": "https://i.ytimg.com/vi/mWibz_ZFo3E/sddefault.jpg",
+            "maxres": "https://i.ytimg.com/vi/mWibz_ZFo3E/maxresdefault.jpg"
+        },
+        "tags": ["뜬뜬", "핑계고", "시상식", "제3회", "라이브"],
+        "statistics": {
+            "viewCount": 0,
+            "likeCount": 0,
+            "commentCount": 0
+        },
+        "video_type": "awards_ceremony",
+        "url": "https://www.youtube.com/watch?v=mWibz_ZFo3E",
+        "live_broadcast_content": "none",
+        "isLive": false,
+        "banner": "/images/award3.webp",
+        "MainTitle": "제3회 핑계고 시상식",
+        "MainDuration": "2025.12 - 2025.12",
+        "year": "2025"
+    },
     {
         "video_id": "yrdlOEbXqp0",
         "title": "[EN] 제1회 핑계고 시상식 ㅣ EP.33",
@@ -76,7 +114,7 @@ const videoData = [
         "url": "https://www.youtube.com/watch?v=yrdlOEbXqp0",
         "live_broadcast_content": "none",
         "banner": "/images/award1.webp",
-        "MainTitle":"제1회 핑계고 시상식",
+        "MainTitle": "제1회 핑계고 시상식",
         "MainDuration": "2022.11 - 2023.11",
         "year": "2023"
     },
@@ -106,7 +144,7 @@ const videoData = [
         "url": "https://www.youtube.com/watch?v=ltmMq8_5wAs",
         "live_broadcast_content": "none",
         "banner": "/images/award2.webp",
-        "MainTitle":"제2회 핑계고 시상식",
+        "MainTitle": "제2회 핑계고 시상식",
         "MainDuration": "2023.11 - 2024.11",
         "year": "2024"
     }
@@ -151,7 +189,7 @@ export default function AwardPage() {
     if (loading) {
         return (
             <div className="flex justify-center items-center min-h-[400px]">
-                <Loader2 className="animate-spin h-8 w-8 text-pink-500"/>
+                <Loader2 className="animate-spin h-8 w-8 text-pink-500" />
             </div>
         );
     }
@@ -163,18 +201,106 @@ export default function AwardPage() {
         );
     }
 
+    const isLive = awardData?.isLive === true;
+
     return (
         <div className="min-h-screen bg-gradient-to-b from-[#1a1a1a] to-[#2d2d2d]">
-            <HeroBanner video={awardData} />
+            {/* 라이브 배너 */}
+            {isLive && (
+                <div className="bg-gradient-to-r from-red-600 to-pink-600 py-3">
+                    <div className="max-w-[1400px] mx-auto px-8 flex items-center justify-center gap-4">
+                        <LiveBadge />
+                        <span className="text-white font-medium">
+                            🎉 제3회 핑계고 시상식이 지금 진행 중입니다!
+                        </span>
+                    </div>
+                </div>
+            )}
+
+            {/* 라이브일 경우 YouTube 임베드 + 채팅, 아닐 경우 기존 HeroBanner */}
+            {isLive ? (
+                <div className="w-full bg-black py-8">
+                    <div className="max-w-[1600px] mx-auto px-4">
+                        {/* 헤더: 제목 + 시청자 수 */}
+                        <div className="flex items-center justify-between mb-6">
+                            <div className="flex items-center gap-3">
+                                <LiveBadge />
+                                <h1 className="text-3xl font-bold text-white">
+                                    {awardData.MainTitle}
+                                </h1>
+                                <span className="text-white/60 text-lg">
+                                    {awardData.MainDuration}
+                                </span>
+                            </div>
+                            <LiveViewerCount videoId={awardData.video_id} />
+                        </div>
+
+                        {/* 2컬럼 레이아웃: 영상 + 채팅 */}
+                        <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-6">
+                            {/* 왼쪽: YouTube 영상 */}
+                            <YouTubeLiveEmbed videoId={awardData.video_id} />
+
+                            {/* 오른쪽: 실시간 채팅 */}
+                            <div className="hidden lg:block">
+                                <YouTubeLiveChat videoId={awardData.video_id} />
+                            </div>
+                        </div>
+
+                        {/* 모바일에서 채팅 보기 버튼 */}
+                        <div className="lg:hidden mt-4">
+                            <details className="bg-white/5 rounded-xl">
+                                <summary className="p-4 text-white font-medium cursor-pointer flex items-center gap-2">
+                                    <MessageCircle className="w-5 h-5 text-pink-500" />
+                                    실시간 채팅 보기
+                                </summary>
+                                <YouTubeLiveChat videoId={awardData.video_id} />
+                            </details>
+                        </div>
+                    </div>
+                </div>
+            ) : (
+                <HeroBanner video={awardData} />
+            )}
+
             <div className="max-w-[1400px] mx-auto px-8 py-20 space-y-20">
-                <div className="w-full">
-                    <AwardCard award={awards[0]} className="w-full" />
-                </div>
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-                    {awards.slice(1).map((award) => (
-                        <AwardCard key={award.id} award={award} />
-                    ))}
-                </div>
+                {/* 라이브 진행 중일 때 안내 메시지 */}
+                {isLive && (
+                    <div className="bg-gradient-to-r from-pink-500/20 to-purple-500/20 border border-pink-500/30 rounded-xl p-6 text-center">
+                        <h2 className="text-2xl font-bold text-white mb-2">
+                            🏆 수상자 실시간 업데이트 중
+                        </h2>
+                        <p className="text-white/70">
+                            시상식이 진행됨에 따라 수상자가 발표되면 아래에 업데이트됩니다.
+                        </p>
+                    </div>
+                )}
+
+                {awards.length > 0 ? (
+                    <>
+                        <div className="w-full">
+                            <AwardCard award={awards[0]} className="w-full" />
+                        </div>
+                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                            {awards.slice(1).map((award) => (
+                                <AwardCard key={award.id} award={award} />
+                            ))}
+                        </div>
+                    </>
+                ) : isLive ? (
+                    <div className="text-center py-20">
+                        <div className="animate-pulse">
+                            <div className="w-24 h-24 mx-auto mb-6 rounded-full bg-gradient-to-r from-pink-500 to-purple-500 flex items-center justify-center">
+                                <span className="text-4xl">🏆</span>
+                            </div>
+                            <h3 className="text-2xl font-bold text-white mb-2">
+                                시상 대기 중...
+                            </h3>
+                            <p className="text-white/60">
+                                첫 번째 시상이 발표되면 여기에 표시됩니다.
+                            </p>
+                        </div>
+                    </div>
+                ) : null}
             </div>
         </div>
     );

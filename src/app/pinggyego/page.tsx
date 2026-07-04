@@ -1,22 +1,21 @@
 'use client';
 
-import { useState } from 'react';
-import {IntroTab, VideoTab, CastTab, CommentTab, GuestTabs} from '@/components/pinggyego/tabs';
+import { IntroTab, VideoTab, CastTab, CommentTab, GuestTabs } from '@/components/pinggyego/tabs';
 import { useTranslation } from '@/i18n/client';
+import { Tabs } from '@/components/common';
 
 type TabId = 'intro' | 'videos' | 'cast' | 'comments' | 'guest';
 
-const TAB_COMPONENTS = {
+const TAB_COMPONENTS: Record<TabId, React.ComponentType> = {
     'intro': IntroTab,
     'videos': VideoTab,
     'cast': CastTab,
     'comments': CommentTab,
     'guest': GuestTabs
-} as const;
+};
 
 export default function PinggoPage() {
     const { t } = useTranslation();
-    const [currentTab, setCurrentTab] = useState<TabId>('intro');
 
     const tabs: Array<{ id: TabId; label: string }> = [
         { id: 'intro', label: t('tabs.intro') },
@@ -25,8 +24,6 @@ export default function PinggoPage() {
         { id: 'comments', label: t('tabs.comments') },
         { id: 'guest', label: t('tabs.guest') }
     ];
-
-    const TabComponent = TAB_COMPONENTS[currentTab];
 
     return (
         <div className="min-h-screen">
@@ -42,28 +39,13 @@ export default function PinggoPage() {
                         </p>
                     </div>
 
-                    {/* 탭 네비게이션 */}
-                    <div className="flex space-x-1 border-b">
-                        {tabs.map(({ id, label }) => (
-                            <button
-                                key={id}
-                                onClick={() => setCurrentTab(id)}
-                                className={`px-6 py-3 text-sm font-medium focus:outline-none ${
-                                    currentTab === id
-                                        ? 'border-b-2 border-pink-500 text-pink-600'
-                                        : 'text-gray-500 hover:text-gray-700'
-                                }`}
-                            >
-                                {label}
-                            </button>
-                        ))}
-                    </div>
+                    {/* 탭 네비게이션 - 공통 컴포넌트 사용 */}
+                    <Tabs
+                        tabs={tabs}
+                        components={TAB_COMPONENTS}
+                        defaultTab="intro"
+                    />
                 </div>
-            </div>
-
-            {/* 탭 컨텐츠 */}
-            <div className="max-w-6xl mx-auto px-4 py-8">
-                <TabComponent />
             </div>
         </div>
     );

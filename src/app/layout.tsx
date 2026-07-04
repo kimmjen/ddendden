@@ -1,7 +1,7 @@
 'use client';
-import {Layout} from "@/components/layout/Layout";
-import {useLanguageStore} from "@/store/languageStore";
-import React, {useEffect} from "react";
+import { Layout } from "@/components/layout/Layout";
+import { useLanguageStore } from "@/store/languageStore";
+import React, { useEffect } from "react";
 import './globals.css'
 import { SpeedInsights } from '@vercel/speed-insights/next';
 
@@ -16,26 +16,26 @@ function LanguageProvider({ children }: { children: React.ReactNode }) {
 }
 
 export default function RootLayout({
-                                       children,
-                                   }: Readonly<{
+    children,
+}: Readonly<{
     children: React.ReactNode;
 }>) {
     return (
-        <html>
-        <head>
-            <meta charSet="utf-8"/>
-            <meta name="viewport" content="width=device-width, initial-scale=1"/>
-            <title>뜬뜬 (DDen DDen)</title>
-        </head>
-        <body>
-        <LanguageProvider>
-            <Layout>
-                {children}
-                <SpeedInsights/>
-            </Layout>
-        </LanguageProvider>
+        <html suppressHydrationWarning>
+            <head>
+                <meta charSet="utf-8" />
+                <meta name="viewport" content="width=device-width, initial-scale=1" />
+                <title>뜬뜬 (DDen DDen)</title>
+            </head>
+            <body>
+                <LanguageProvider>
+                    <Layout>
+                        {children}
+                        <SpeedInsights />
+                    </Layout>
+                </LanguageProvider>
 
-        </body>
+            </body>
         </html>
     );
 }
